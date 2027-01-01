@@ -1,0 +1,643 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Raqamli Sovg'a Xat — Koinot</title>
+  <script>
+    window.SB_URL = 'sb_publishable_Hy6E5CBbebmt0ZQa3YlDVw_ijzlCfQ3';
+    window.SB_KEY = 'BU_YERGA_KALITNI_QOING';
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root { --bg-dark: #050612; --pink: #ff4d8d; --pink-glow: rgba(255, 77, 141, 0.6); --text: #f8f9ff; --muted: #a9b1d6; }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: radial-gradient(circle at 20% 20%, #17123b 0%, var(--bg-dark) 55%),
+                  radial-gradient(circle at 80% 80%, #261036 0%, var(--bg-dark) 60%);
+      background-color: var(--bg-dark); color: var(--text); min-height: 100dvh; overflow-x: hidden;
+    }
+    canvas#spaceCanvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+    .app-container { position: relative; z-index: 2; min-height: 100dvh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 18px; }
+    .hidden { display: none !important; }
+
+    .glass-card {
+      width: 100%; max-width: 430px; background: rgba(16, 18, 42, 0.82); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.13); border-radius: 24px; padding: 26px 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65); animation: fadeUp 0.6s ease;
+    }
+    .brand-tag { text-align: center; font-size: 11px; letter-spacing: 2.3px; text-transform: uppercase; color: var(--muted); margin-bottom: 6px; }
+    .hero-title {
+      font-family: 'Caveat', cursive; font-size: 42px; text-align: center;
+      background: linear-gradient(135deg, #fff, #ff8ab8); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 10px;
+    }
+    .feature-list { list-style: none; margin: 14px 0 18px; font-size: 13.5px; color: #dbe0ff; display: grid; gap: 8px; }
+    .feature-list li { background: rgba(255,255,255,0.04); padding: 9px 13px; border-radius: 12px; border: 1px solid rgba(255,255,255,0.07); }
+
+    .form-group { margin-bottom: 11px; }
+    .form-group label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; font-weight: 500; }
+    .form-group input[type="text"], .form-group textarea {
+      width: 100%; background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px; padding: 10px 13px; color: #fff; font-family: inherit; font-size: 14px; outline: none;
+    }
+    .form-group input:focus, .form-group textarea:focus { border-color: var(--pink); }
+    .form-group textarea { resize: vertical; min-height: 70px; }
+
+    .file-box {
+      display: flex; align-items: center; justify-content: space-between; background: rgba(255, 255, 255, 0.05);
+      border: 1px dashed rgba(255, 255, 255, 0.25); border-radius: 12px; padding: 10px 13px; cursor: pointer; font-size: 13px; color: #ddd;
+    }
+    .file-box input { display: none; }
+    .file-status { color: #ff8ab8; font-size: 12px; font-weight: 600; }
+
+    .btn-primary {
+      width: 100%; border: none; border-radius: 999px; padding: 13px 20px; font-size: 14.5px; font-weight: 600; color: #fff;
+      background: linear-gradient(135deg, #ff4d8d, #b833ff); box-shadow: 0 8px 25px var(--pink-glow);
+      cursor: pointer; transition: transform 0.2s; margin-top: 8px; text-align: center; text-decoration: none; display: block;
+    }
+    .btn-primary:hover { transform: translateY(-2px); }
+    .btn-secondary {
+      width: 100%; border: 1px solid rgba(255,255,255,0.22); border-radius: 999px; padding: 12px 20px; font-size: 14px; font-weight: 600;
+      color: #fff; background: rgba(255,255,255,0.06); cursor: pointer; margin-top: 8px; text-align: center; text-decoration: none; display: block;
+    }
+
+    .pay-card-box {
+      background: linear-gradient(135deg, rgba(255,77,141,0.16), rgba(115,60,255,0.18));
+      border: 1px solid rgba(255,150,200,0.3); border-radius: 16px; padding: 14px; margin: 12px 0; text-align: center;
+    }
+    .card-num { font-size: 20px; font-weight: 700; letter-spacing: 1.5px; color: #fff; margin: 6px 0; cursor: pointer; }
+
+    .stage { width: 100%; max-width: 440px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; animation: fadeUp 0.7s ease; }
+    .envelope-wrapper { position: relative; width: 290px; height: 195px; cursor: pointer; perspective: 1000px; }
+    .envelope-body { position: relative; width: 100%; height: 100%; background: linear-gradient(160deg, #fce8e6, #f3d2d0); border-radius: 14px; box-shadow: 0 20px 50px rgba(0,0,0,0.55); overflow: hidden; }
+    .envelope-flap { position: absolute; top: 0; left: 0; width: 100%; height: 105px; background: linear-gradient(180deg, #fff2f1, #f6d7d5); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; transition: transform 0.7s; z-index: 3; }
+    .envelope-wrapper.opened .envelope-flap { transform: rotateX(180deg); z-index: 0; }
+    .wax-seal { position: absolute; top: 86px; left: 50%; transform: translate(-50%, -50%); width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 30% 30%, #ff73a6, #d91b5c); display: flex; align-items: center; justify-content: center; font-size: 20px; z-index: 4; transition: opacity 0.4s, transform 0.4s; }
+    .envelope-wrapper.opened .wax-seal { opacity: 0; transform: translate(-50%, -50%) scale(1.4); }
+    .envelope-label { position: absolute; bottom: 24px; width: 100%; font-family: 'Caveat', cursive; font-size: 28px; color: #6b3545; z-index: 2; }
+
+    .letter-card { width: 100%; max-width: 360px; background: linear-gradient(180deg, #fff5f5, #f9e4e4); color: #3a222b; border-radius: 18px; padding: 28px 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.65); text-align: left; }
+    .letter-title { font-family: 'Caveat', cursive; font-size: 30px; font-weight: 700; color: #c2185b; margin-bottom: 12px; }
+    .letter-body { font-family: 'Caveat', cursive; font-size: 23px; line-height: 1.45; min-height: 105px; color: #4a2d37; }
+    .letter-sign { font-family: 'Caveat', cursive; font-size: 24px; text-align: right; margin-top: 14px; color: #7d3c50; opacity: 0; transition: opacity 0.6s; }
+    .letter-sign.visible { opacity: 1; }
+    .btn-pill { display: inline-flex; align-items: center; justify-content: center; margin: 20px auto 0; padding: 12px 24px; border-radius: 999px; border: none; background: linear-gradient(135deg, #2d325a, #1d2042); color: #fff; font-size: 14px; font-weight: 600; cursor: pointer; width: 100%; }
+
+    .cosmos-overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 54px 20px 38px; pointer-events: none; z-index: 3; }
+    .portrait-name { font-family: 'Caveat', cursive; font-size: 48px; color: #fff; text-shadow: 0 0 25px rgba(255,138,184,0.9); opacity: 0; transform: translateY(-10px); transition: all 1.2s ease; }
+    .portrait-name.visible { opacity: 1; transform: translateY(0); }
+    .btn-ghost-glow { pointer-events: auto; padding: 11px 24px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.24); background: rgba(18,20,48,0.68); backdrop-filter: blur(10px); color: #fff; font-size: 13.5px; font-weight: 600; cursor: pointer; opacity: 0; transition: all 0.5s; }
+    .btn-ghost-glow.visible { opacity: 1; }
+
+    .constellation-box { position: relative; width: min(330px, 82vw, 54dvh); height: min(330px, 82vw, 54dvh); margin: 6px auto 22px; }
+    svg.constellation-lines { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .memory-node { position: absolute; width: 22%; height: 22%; border-radius: 50%; border: 2.5px solid rgba(255,255,255,0.9); box-shadow: 0 0 22px rgba(255,106,162,0.72); overflow: hidden; cursor: pointer; transform: translate(-50%,-50%) scale(0); animation: popIn 0.55s forwards; background: #1a1c3b; }
+    .memory-node img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+    .question-card { width: 100%; max-width: 390px; background: radial-gradient(circle at 50% 60%, rgba(255,77,141,0.14), rgba(16,18,42,0.76) 68%); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.14); border-radius: 26px; padding: 36px 26px 32px; box-shadow: 0 24px 65px rgba(0,0,0,0.65); }
+    .question-text { font-family: 'Caveat', cursive; font-size: 38px; line-height: 1.2; margin-bottom: 28px; color: #fff; }
+    .btn-row { display: flex; align-items: center; justify-content: center; gap: 16px; min-height: 54px; }
+    .btn-yes { padding: 13px 40px; border-radius: 999px; border: 2px solid rgba(255,170,205,0.45); background: linear-gradient(135deg, #ff3d81, #c81962); color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; box-shadow: 0 0 28px var(--pink-glow); }
+    .btn-no { padding: 13px 30px; border-radius: 999px; border: 1px solid rgba(255,255,255,0.16); background: rgba(255,255,255,0.06); color: var(--muted); font-size: 15px; cursor: pointer; transition: transform 0.15s; }
+
+    .finale-overlay { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 48px 20px 30px; z-index: 3; pointer-events: none; }
+    .finale-couple { font-family: 'Caveat', cursive; font-size: 46px; background: linear-gradient(135deg, #fff, #ff99c2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .finale-footer { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; pointer-events: auto; }
+    .finale-pill { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,160,200,0.28); backdrop-filter: blur(12px); padding: 10px 20px; border-radius: 999px; font-size: 14px; color: #ffd9ea; }
+
+    .modal { position: fixed; inset: 0; background: rgba(4,5,15,0.88); backdrop-filter: blur(8px); z-index: 30; display: flex; align-items: center; justify-content: center; padding: 18px; }
+    .modal img.zoom-img { max-width: 92%; max-height: 82vh; border-radius: 16px; border: 2px solid rgba(255,255,255,0.22); }
+    .progress-bar { width: 100%; height: 10px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; margin: 12px 0; }
+    .progress-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #ff4d8d, #b833ff); transition: width 0.2s; }
+
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes popIn { to { transform: translate(-50%,-50%) scale(1); } }
+  </style>
+</head>
+<body>
+
+  <canvas id="spaceCanvas"></canvas>
+
+  <div class="app-container">
+
+    <div id="landingView" class="glass-card">
+      <div class="brand-tag">XAT • GALAKTIKA • PORTRET • XOTIRALAR</div>
+      <h1 class="hero-title">Raqamli sovg'a xat</h1>
+      <p style="text-align:center; font-size:13.5px; color:var(--muted);">
+        Sevgilingizga butun koinotni sovg'a qiling — tayyor video (9:16) va shaxsiy havola ko'rinishida!
+      </p>
+      <ul class="feature-list">
+        <li>✉️ Ismli konvert va harfma-harf yoziladigan xat</li>
+        <li>🌌 Yulduzlardan yig'iladigan galaktika va yuz portreti</li>
+        <li>📸 Xotira rasmlari turkumi va yakuniy yurak</li>
+        <li>🎬 9:16 Video qilib yuklab olish + shaxsiy havola</li>
+      </ul>
+      <div style="text-align:center; font-size:14px; color:#ffd1e3; margin-bottom:10px;">
+        Xizmat narxi: <b id="landingPrice">29 000 so'm</b>
+      </div>
+      <button class="btn-primary" onclick="openPayModal()">💳 Buyurtma berish (To'lov qilish)</button>
+      <button class="btn-secondary" onclick="showOnly('codeCheckView')">🔑 Buyurtma kodim bor</button>
+    </div>
+
+    <div id="codeCheckView" class="glass-card hidden" style="text-align:center;">
+      <h2 style="margin-bottom:12px;">🔑 Buyurtma kodini kiriting</h2>
+      <div class="form-group"><input type="text" id="inpOrderCode" placeholder="Masalan: xat-8f3k2a"></div>
+      <button class="btn-primary" onclick="goOrderCode()">Ochish</button>
+      <button class="btn-secondary" onclick="showOnly('landingView')">← Orqaga</button>
+    </div>
+
+    <div id="statusView" class="glass-card hidden" style="text-align:center;"><div id="statusContent"></div></div>
+
+    <div id="builderView" class="glass-card hidden">
+      <div class="brand-tag" style="color:#86efac;">✅ TO'LOV TASDIQLANDI</div>
+      <h1 class="hero-title" style="font-size:34px;">Koinotingizni yarating</h1>
+      <div class="form-group"><label>Kim uchun? (Ismi)</label><input type="text" id="inpRecipient" placeholder="Masalan: Malika"></div>
+      <div class="form-group"><label>Kimdan? (Ismingiz)</label><input type="text" id="inpSender" placeholder="Masalan: Jasur"></div>
+      <div class="form-group"><label>Xat matni</label><textarea id="inpLetter">Bugun senga butun koinotni sovg'a qilaman. Har bir yulduz — sen bilan o'tgan bir kun.</textarea></div>
+      <div class="form-group"><label>Portret rasmi (Yulduzlardan yuz yasaladi)</label><label class="file-box"><span>Rasm tanlash</span><span class="file-status" id="portraitStatus">Tanlash</span><input type="file" id="inpPortrait" accept="image/*"></label></div>
+      <div class="form-group"><label>Xotira rasmlari (2–6 ta)</label><label class="file-box"><span>Rasmlar tanlash</span><span class="file-status" id="memoriesStatus">Tanlash</span><input type="file" id="inpMemories" accept="image/*" multiple></label></div>
+      <div class="form-group"><label>Oxirgi savol</label><input type="text" id="inpQuestion" value="Mening yorim bo'lasanmi?"></div>
+      <button class="btn-primary" id="btnSaveGift" onclick="saveConfiguredGift()">✨ Saqlash va Video / Havola olish</button>
+      <p id="buildErr" style="color:#fca5a5; font-size:12.5px; margin-top:8px; text-align:center;"></p>
+    </div>
+
+    <div id="stageEnvelope" class="stage hidden">
+      <div class="envelope-wrapper" id="envelopeBtn">
+        <div class="envelope-body"><div class="envelope-flap"></div><div class="wax-seal">🤍</div><div class="envelope-label" id="envLabel">Malika uchun</div></div>
+      </div>
+    </div>
+
+    <div id="stageLetter" class="stage hidden">
+      <div class="letter-card">
+        <div class="letter-title" id="letterHeader">Malika, bu sen uchun</div>
+        <div class="letter-body" id="letterTyped"></div>
+        <div class="letter-sign" id="letterSign">— Jasur</div>
+        <button class="btn-pill hidden" id="btnToCosmos">✦ Davomini ko'rish</button>
+      </div>
+    </div>
+
+    <div id="stageCosmos" class="cosmos-overlay hidden">
+      <div class="portrait-name" id="cosmosName">Malika</div>
+      <button class="btn-ghost-glow" id="btnToMemories">Davom etish →</button>
+    </div>
+
+    <div id="stageMemories" class="stage hidden">
+      <div class="constellation-box" id="constellationBox"><svg class="constellation-lines" id="constellationSvg" viewBox="0 0 300 300"></svg></div>
+      <button class="btn-primary" style="max-width:240px;" id="btnToQuestion">Davom etish →</button>
+    </div>
+
+    <div id="stageQuestion" class="stage hidden">
+      <div class="question-card">
+        <div class="question-text" id="finalQuestionText">Mening yorim bo'lasanmi?</div>
+        <div class="btn-row"><button class="btn-yes" id="btnYes">Ha</button><button class="btn-no" id="btnNo">Yo'q</button></div>
+      </div>
+    </div>
+
+    <div id="stageFinale" class="finale-overlay hidden">
+      <div class="finale-couple" id="finaleCouple">Malika ❤️ Jasur</div>
+      <div class="finale-footer">
+        <div class="finale-pill">✨ Rahmat! Sen mening butun koinotimsan ❤️</div>
+        <div id="ownerFinaleBtns" class="hidden" style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
+          <button class="btn-ghost-glow visible" onclick="startVideoExport()">🎬 Video yuklab olish</button>
+          <button class="btn-ghost-glow visible" onclick="copyShareLink()">🔗 Havola</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div id="payModal" class="modal hidden">
+    <div class="glass-card" style="max-width:410px;">
+      <h2 style="text-align:center; font-size:20px; margin-bottom:6px;">💳 To'lov qilish</h2>
+      <p style="font-size:12.5px; color:var(--muted); text-align:center;">Kartaga to'lov qilib chekni yuklang. Admin tasdiqlagach saytdan foydalanish ochiladi!</p>
+      <div class="pay-card-box">
+        <div style="font-size:12px; color:#ffd1e3;">Summa: <b id="payPrice">29 000 so'm</b></div>
+        <div class="card-num" id="payCard" onclick="copyCard()">8600 0000 0000 0000</div>
+        <div style="font-size:12px; color:#ddd;" id="payHolder">NODIRBEK A.</div>
+        <div style="font-size:11px; color:#ff9ec4; margin-top:4px;">(Nusxalash uchun raqamga bosing)</div>
+      </div>
+      <div class="form-group"><label>Telegram (@username) yoki telefon raqamingiz *</label><input type="text" id="inpContact" placeholder="Masalan: @jasur_99 yoki +998901234567"></div>
+      <div class="form-group"><label>To'lov cheki (skrinshot) *</label><label class="file-box"><span>Chek rasmini yuklash</span><span class="file-status" id="receiptStatus">Majburiy</span><input type="file" id="inpReceipt" accept="image/*"></label></div>
+      <button class="btn-primary" id="btnSubmitOrder" onclick="submitOrder()">✅ Chekni yuborish</button>
+      <button class="btn-secondary" onclick="document.getElementById('payModal').classList.add('hidden')">Bekor qilish</button>
+      <p id="payErr" style="color:#fca5a5; font-size:12.5px; margin-top:8px; text-align:center;"></p>
+    </div>
+  </div>
+
+  <div id="videoModal" class="modal hidden">
+    <div class="glass-card" style="max-width:360px; text-align:center;">
+      <h3 style="margin-bottom:8px;">🎬 Video (9:16) tayyorlanmoqda</h3>
+      <p style="font-size:12.5px; color:var(--muted);">Sahifani yopmang (~18 soniya)...</p>
+      <canvas id="exportCanvas" width="540" height="960" style="width:160px; height:284px; border-radius:14px; margin:12px auto; border:1px solid rgba(255,255,255,0.2); display:block;"></canvas>
+      <div class="progress-bar"><div class="progress-fill" id="vidProgress"></div></div>
+      <div id="vidPercent" style="font-size:13px; color:#ff9ec4;">0%</div>
+      <a id="vidDownloadBtn" class="btn-primary hidden">⬇️ Videoni saqlash</a>
+      <button class="btn-secondary" onclick="cancelVideoExport()">Yopish</button>
+    </div>
+  </div>
+
+  <div id="photoModal" class="modal hidden" onclick="this.classList.add('hidden')"><img id="modalImg" class="zoom-img" src=""></div>
+
+  <script>
+    const sb = supabase.createClient(window.SB_URL, window.SB_KEY);
+    const baseUrl = location.href.split('?')[0];
+    const state = {
+      slug: null, recipient: "Malika", sender: "Jasur",
+      letter: "Bugun senga butun koinotni sovg'a qilaman.", question: "Mening yorim bo'lasanmi?",
+      portraitUrl: null, memories: [], portraitBlob: null, memoryBlobs: [], receiptBlob: null,
+      settings: { card_number: '8600 0000 0000 0000', card_holder: 'NODIRBEK A.', price_text: "29 000 so'm", support_telegram: '@admin' }
+    };
+
+    sb.from('site_settings').select('*').eq('id', 1).single().then(({ data }) => {
+      if (data) {
+        state.settings = data;
+        document.getElementById('landingPrice').textContent = data.price_text;
+        document.getElementById('payPrice').textContent = data.price_text;
+        document.getElementById('payCard').textContent = data.card_number;
+        document.getElementById('payHolder').textContent = data.card_holder;
+      }
+    });
+
+    function compressImage(file, maxSize = 1000) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const c = document.createElement('canvas'); let w = img.width, h = img.height;
+            if (w > h && w > maxSize) { h = h*maxSize/w; w = maxSize; } else if (h > maxSize) { w = w*maxSize/h; h = maxSize; }
+            c.width = w; c.height = h; c.getContext('2d').drawImage(img, 0, 0, w, h);
+            c.toBlob(blob => resolve({ blob, dataUrl: c.toDataURL('image/jpeg', 0.85) }), 'image/jpeg', 0.85);
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function uploadToBucket(blob, prefix) {
+      const name = `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2,8)}.jpg`;
+      const { error } = await sb.storage.from('gift-media').upload(name, blob, { contentType: 'image/jpeg' });
+      if (error) throw error;
+      return sb.storage.from('gift-media').getPublicUrl(name).data.publicUrl;
+    }
+
+    document.getElementById('inpReceipt').addEventListener('change', async (e) => {
+      if (!e.target.files[0]) return;
+      const r = await compressImage(e.target.files[0], 1100); state.receiptBlob = r.blob;
+      document.getElementById('receiptStatus').textContent = "Yuklandi ✓";
+    });
+    document.getElementById('inpPortrait').addEventListener('change', async (e) => {
+      if (!e.target.files[0]) return;
+      const r = await compressImage(e.target.files[0], 800); state.portraitBlob = r.blob; state.portraitUrl = r.dataUrl;
+      document.getElementById('portraitStatus').textContent = "Tanlandi ✓";
+    });
+    document.getElementById('inpMemories').addEventListener('change', async (e) => {
+      const files = Array.from(e.target.files).slice(0, 6); if (!files.length) return;
+      state.memoryBlobs = []; state.memories = [];
+      for (const f of files) { const r = await compressImage(f, 900); state.memoryBlobs.push(r.blob); state.memories.push(r.dataUrl); }
+      document.getElementById('memoriesStatus').textContent = `${files.length} ta ✓`;
+    });
+
+    function copyText(txt) {
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(()=>{});
+      else { const t = document.createElement('textarea'); t.value = txt; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); }
+    }
+    function copyCard() { copyText(state.settings.card_number.replace(/\s+/g,'')); alert("Karta raqami nusxalandi!"); }
+    function copyShareLink() { copyText(`${baseUrl}?id=${state.slug}`); alert("Sevgilingizga yuboriladigan havola nusxalandi!"); }
+    function openPayModal() { document.getElementById('payModal').classList.remove('hidden'); }
+
+    async function submitOrder() {
+      const contact = document.getElementById('inpContact').value.trim();
+      const err = document.getElementById('payErr'); err.textContent = '';
+      if (!contact) { err.textContent = "Telegram yoki telefon raqamingizni yozing!"; return; }
+      if (!state.receiptBlob) { err.textContent = "To'lov cheki rasmini yuklang!"; return; }
+      const btn = document.getElementById('btnSubmitOrder'); btn.disabled = true; btn.textContent = "Yuborilmoqda...";
+      try {
+        const receiptUrl = await uploadToBucket(state.receiptBlob, 'chk');
+        const slug = 'xat-' + Math.random().toString(36).slice(2, 8);
+        const { error } = await sb.from('gifts').insert({ slug, customer_contact: contact, receipt_url: receiptUrl, status: 'pending', is_configured: false });
+        if (error) throw error;
+        document.getElementById('payModal').classList.add('hidden');
+        history.pushState({}, '', `?order=${slug}`);
+        handleOrderParam(slug);
+      } catch (e) { err.textContent = "Xatolik: " + (e.message || "qayta urining"); }
+      finally { btn.disabled = false; btn.textContent = "✅ Chekni yuborish"; }
+    }
+
+    function goOrderCode() {
+      const code = document.getElementById('inpOrderCode').value.trim(); if (!code) return;
+      history.pushState({}, '', `?order=${encodeURIComponent(code)}`); handleOrderParam(code);
+    }
+
+    async function handleOrderParam(slug) {
+      state.slug = slug; showOnly('statusView');
+      const box = document.getElementById('statusContent');
+      box.innerHTML = `<p style="color:var(--muted)">Tekshirilmoqda...</p>`;
+      const { data: rows, error } = await sb.rpc('check_order_status', { p_slug: slug });
+      const row = rows && rows[0];
+      if (error || !row) {
+        box.innerHTML = `<h2>❌ Topilmadi</h2><p style="color:var(--muted);margin:10px 0;">Bunday buyurtma kodi topilmadi.</p><button class="btn-primary" onclick="location.href=baseUrl">Bosh sahifaga</button>`;
+        return;
+      }
+      const tgUser = (state.settings.support_telegram || '@admin').replace(/^@/, '');
+      const tgLink = `https://t.me/${tgUser}?text=${encodeURIComponent(`Assalomu alaykum! Koinot sovg'a xat uchun to'lov qildim. Buyurtma kodim: ${slug}`)}`;
+
+      if (row.status === 'pending') {
+        box.innerHTML = `
+          <div style="font-size:44px; margin-bottom:8px;">⏳</div>
+          <h2>To'lov tekshirilmoqda</h2>
+          <p style="font-size:13.5px; color:var(--muted); margin:10px 0; line-height:1.5;">Buyurtma kodingiz: <b style="color:#fff;">${esc(slug)}</b><br>Adminga Telegramdan xabar yuboring:</p>
+          <a class="btn-primary" href="${tgLink}" target="_blank">📩 Adminga xabar berish (Telegram)</a>
+          <button class="btn-secondary" onclick="handleOrderParam('${slug}')">🔄 Tasdiqni tekshirish</button>`;
+        return;
+      }
+      if (row.status === 'rejected') {
+        box.innerHTML = `<div style="font-size:44px; margin-bottom:8px;">❌</div><h2>To'lov tasdiqlanmadi</h2><a class="btn-primary" href="${tgLink}" target="_blank">💬 Telegram orqali yozish</a><button class="btn-secondary" onclick="location.href=baseUrl">Bosh sahifaga</button>`;
+        return;
+      }
+      if (!row.is_configured) showOnly('builderView');
+      else {
+        await loadApprovedGiftData(slug);
+        document.getElementById('ownerFinaleBtns').classList.remove('hidden');
+        box.innerHTML = `
+          <div style="font-size:44px; margin-bottom:8px;">✨</div>
+          <h2 style="font-family:'Caveat',cursive; font-size:34px; color:#ff9ec4;">${esc(state.recipient)} uchun koinot</h2>
+          <p style="font-size:13px; color:var(--muted); margin:8px 0 14px;">Sovg'angiz tayyor!</p>
+          <button class="btn-primary" onclick="startVideoExport()">🎬 Video (9:16) qilib yuklab olish</button>
+          <button class="btn-secondary" onclick="copyShareLink()">🔗 Sevgilingizga yuborish (Havola)</button>
+          <button class="btn-secondary" onclick="launchExperience()">✉️ Saytda ko'rish</button>
+          <button class="btn-secondary" onclick="showOnly('builderView')">✏️ Tahrirlash</button>`;
+      }
+    }
+
+    async function saveConfiguredGift() {
+      const recipient = document.getElementById('inpRecipient').value.trim();
+      const sender = document.getElementById('inpSender').value.trim();
+      const letter = document.getElementById('inpLetter').value.trim();
+      const question = document.getElementById('inpQuestion').value.trim() || "Mening yorim bo'lasanmi?";
+      const err = document.getElementById('buildErr'); err.textContent = '';
+      if (!recipient || !sender || !letter) { err.textContent = "Ism va xat matnini to'ldiring!"; return; }
+      const btn = document.getElementById('btnSaveGift'); btn.disabled = true; btn.textContent = "Saqlanmoqda...";
+      try {
+        let portUrl = state.portraitUrl && state.portraitUrl.startsWith('http') ? state.portraitUrl : null;
+        if (state.portraitBlob) portUrl = await uploadToBucket(state.portraitBlob, 'prt');
+        let memUrls = state.memories.filter(u => u.startsWith('http'));
+        if (state.memoryBlobs.length) { memUrls = []; for (const b of state.memoryBlobs) memUrls.push(await uploadToBucket(b, 'mem')); }
+        const { data: ok, error } = await sb.rpc('save_approved_gift', { p_slug: state.slug, p_recipient: recipient, p_sender: sender, p_letter: letter, p_question: question, p_portrait_url: portUrl, p_memories_urls: memUrls });
+        if (error || !ok) throw error || new Error("Saqlab bo'lmadi");
+        state.portraitBlob = null; state.memoryBlobs = [];
+        handleOrderParam(state.slug);
+      } catch (e) { err.textContent = "Xatolik: " + (e.message || "qayta urining"); }
+      finally { btn.disabled = false; btn.textContent = "✨ Saqlash va Video / Havola olish"; }
+    }
+
+    async function loadApprovedGiftData(slug) {
+      const { data, error } = await sb.from('gifts').select('*').eq('slug', slug).eq('status', 'approved').single();
+      if (error || !data) return false;
+      state.slug = data.slug; state.recipient = data.recipient; state.sender = data.sender;
+      state.letter = data.letter; state.question = data.question;
+      state.portraitUrl = data.portrait_url; state.memories = data.memories_urls || [];
+      document.getElementById('inpRecipient').value = data.recipient; document.getElementById('inpSender').value = data.sender;
+      document.getElementById('inpLetter').value = data.letter; document.getElementById('inpQuestion').value = data.question;
+      return true;
+    }
+
+    async function handleGiftParam(slug) {
+      showOnly('statusView'); document.getElementById('statusContent').innerHTML = `<p style="color:var(--muted)">Koinot ochilmoqda...</p>`;
+      if (!(await loadApprovedGiftData(slug))) { document.getElementById('statusContent').innerHTML = `<h2>❌ Havola topilmadi</h2><button class="btn-primary" onclick="location.href=baseUrl">Bosh sahifaga</button>`; return; }
+      launchExperience();
+    }
+    function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+    const canvas = document.getElementById('spaceCanvas'), ctx = canvas.getContext('2d');
+    let W, H, mode = 'stars', portraitHaloAlpha = 0, tick = 0;
+    const bgStars = [], particles = [], heartParticles = [];
+    function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; bgStars.length = 0; for (let i=0;i<150;i++) bgStars.push({x:Math.random()*W,y:Math.random()*H,r:Math.random()*1.5+0.3,a:Math.random(),s:Math.random()*0.02+0.005}); }
+    window.addEventListener('resize', resize); resize();
+
+    function createDemoPortraitCanvas() {
+      const c = document.createElement('canvas'); c.width = 220; c.height = 220; const x = c.getContext('2d');
+      x.fillStyle='#000'; x.fillRect(0,0,220,220); const g=x.createRadialGradient(110,108,12,110,110,96);
+      g.addColorStop(0,'#fff'); g.addColorStop(0.65,'#999'); g.addColorStop(1,'#000'); x.fillStyle=g; x.beginPath(); x.arc(110,110,92,0,Math.PI*2); x.fill();
+      x.fillStyle='#181818'; x.beginPath(); x.ellipse(110,106,44,56,0,0,Math.PI*2); x.fill();
+      x.fillStyle='#f2f2f2'; x.beginPath(); x.ellipse(104,104,34,46,0,0,Math.PI*2); x.fill();
+      x.fillStyle='#111'; x.beginPath(); x.arc(92,98,4.2,0,Math.PI*2); x.fill(); x.beginPath(); x.arc(116,98,4.2,0,Math.PI*2); x.fill();
+      x.strokeStyle='#111'; x.lineWidth=2.8; x.beginPath(); x.arc(104,116,12,0.15*Math.PI,0.85*Math.PI); x.stroke(); return c;
+    }
+
+    function buildPortraitTargets(imgEl, targetW, targetH, drawFrac = 0.56) {
+      const size = 220, off = document.createElement('canvas'); off.width = size; off.height = size; const octx = off.getContext('2d');
+      if (imgEl) { const m = Math.min(imgEl.width, imgEl.height); octx.drawImage(imgEl, (imgEl.width-m)/2, (imgEl.height-m)/2, m, m, 0, 0, size, size); }
+      else octx.drawImage(createDemoPortraitCanvas(), 0, 0);
+      const data = octx.getImageData(0,0,size,size).data, lum = new Float32Array(size*size);
+      for (let i=0; i<size*size; i++) lum[i] = data[i*4]*0.299 + data[i*4+1]*0.587 + data[i*4+2]*0.114;
+      const targets = [], drawSize = Math.min(targetW,targetH)*drawFrac, scale = drawSize/size, ox = targetW/2-drawSize/2, oy = targetH/2-drawSize/2;
+      for (let y=1; y<size-1; y+=3) for (let x=1; x<size-1; x+=3) {
+        if (Math.hypot(x-110, y-110) > 101) continue;
+        const idx = y*size+x, b = lum[idx], edge = Math.abs(b-lum[idx+1])+Math.abs(b-lum[idx+size]), score = b*0.65+edge*1.4;
+        if (score > 65 && Math.random() < Math.min(0.95, score/210)) targets.push({ tx: ox+x*scale, ty: oy+y*scale, color: score>165?'#fff':(b>125?'#ffd6e7':'#a6b1ff'), size: score>175?1.8:1.25 });
+      }
+      return targets;
+    }
+
+    function initGalaxyParticles(targets) {
+      particles.length = 0;
+      for (let i=0; i<Math.max(targets.length,1500); i++) {
+        const a=(i%2)*Math.PI+Math.random()*6.5, r=Math.pow(Math.random(),0.75)*Math.min(W,H)*0.36, t=targets[i%targets.length];
+        particles.push({x:W/2+Math.cos(a)*r,y:H/2+Math.sin(a)*r*0.45,angle:a,radius:r,speed:0.005+(1-r/(Math.min(W,H)*0.4))*0.014,tx:t.tx,ty:t.ty,color:t.color,size:t.size});
+      }
+    }
+
+    function initCosmicHeart() {
+      heartParticles.length = 0; const baseScale = Math.min(W,H)*0.0115, colors = ['#fff','#ffb3d9','#ff5ea8','#d68cff','#ff85c0'];
+      for (let i=0; i<1650; i++) {
+        const t=Math.random()*Math.PI*2, hx=16*Math.pow(Math.sin(t),3), hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+        const isOut=Math.random()<0.65, layer=isOut?(0.94+Math.random()*0.12):(0.45+Math.random()*0.58), jit=isOut?3.5:10, a=Math.random()*Math.PI*2, sd=Math.random()*Math.max(W,H)*0.6;
+        heartParticles.push({x:W/2+Math.cos(a)*sd,y:H/2+Math.sin(a)*sd,bx:hx*baseScale*layer+(Math.random()-0.5)*jit,by:hy*baseScale*layer+(Math.random()-0.5)*jit,color:colors[Math.floor(Math.random()*colors.length)],size:isOut?(Math.random()*1.4+0.9):(Math.random()*1.2+0.6),alpha:isOut?(0.65+Math.random()*0.35):(0.25+Math.random()*0.45)});
+      }
+      mode = 'heart';
+    }
+
+    function animate() {
+      tick += 0.03; ctx.clearRect(0,0,W,H);
+      for (const s of bgStars) { s.a+=s.s; ctx.fillStyle=`rgba(255,255,255,${0.25+Math.abs(Math.sin(s.a))*0.75})`; ctx.beginPath(); ctx.arc(s.x,s.y,s.r,0,Math.PI*2); ctx.fill(); }
+      if (mode==='portrait') {
+        portraitHaloAlpha=Math.min(1,portraitHaloAlpha+0.02); const haloR=Math.min(W,H)*0.27, g=ctx.createRadialGradient(W/2,H/2,haloR*0.3,W/2,H/2,haloR*1.15);
+        g.addColorStop(0,`rgba(170,140,255,${0.14*portraitHaloAlpha})`); g.addColorStop(1,'rgba(0,0,0,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(W/2,H/2,haloR*1.15,0,Math.PI*2); ctx.fill();
+      } else portraitHaloAlpha=0;
+      if (mode==='galaxy'||mode==='portrait') for (const p of particles) {
+        if (mode==='galaxy') { p.angle+=p.speed; p.x+=(W/2+Math.cos(p.angle)*p.radius-p.x)*0.08; p.y+=(H/2+Math.sin(p.angle)*p.radius*0.44-p.y)*0.08; }
+        else { p.x+=(p.tx-p.x)*0.06; p.y+=(p.ty-p.y)*0.06; }
+        ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill();
+      }
+      if (mode==='heart') { const beat=1+Math.sin(tick*1.5)*0.035; for (const p of heartParticles) { p.x+=(W/2+p.bx*beat-p.x)*0.055; p.y+=(H/2+p.by*beat-p.y)*0.055; ctx.globalAlpha=p.alpha; ctx.fillStyle=p.color; ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); } ctx.globalAlpha=1; }
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    function showOnly(id) {
+      ['landingView','codeCheckView','statusView','builderView','stageEnvelope','stageLetter','stageCosmos','stageMemories','stageQuestion','stageFinale']
+        .forEach(s => document.getElementById(s).classList.add('hidden'));
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function launchExperience() {
+      mode = 'stars';
+      document.getElementById('envLabel').textContent = `${state.recipient} uchun`;
+      document.getElementById('letterHeader').textContent = `${state.recipient}, bu sen uchun`;
+      document.getElementById('letterSign').textContent = `— ${state.sender}`;
+      document.getElementById('cosmosName').textContent = state.recipient;
+      document.getElementById('finalQuestionText').textContent = state.question;
+      document.getElementById('finaleCouple').textContent = `${state.recipient} ❤️ ${state.sender}`;
+      document.getElementById('envelopeBtn').classList.remove('opened');
+      document.getElementById('cosmosName').classList.remove('visible');
+      document.getElementById('btnToMemories').classList.remove('visible');
+      showOnly('stageEnvelope');
+    }
+
+    document.getElementById('envelopeBtn').addEventListener('click', function () {
+      if (this.classList.contains('opened')) return; this.classList.add('opened');
+      setTimeout(() => {
+        showOnly('stageLetter'); const el = document.getElementById('letterTyped'); el.textContent = '';
+        document.getElementById('letterSign').classList.remove('visible'); document.getElementById('btnToCosmos').classList.add('hidden');
+        let i = 0; const t = setInterval(() => {
+          el.textContent += state.letter.charAt(i++);
+          if (i >= state.letter.length) { clearInterval(t); document.getElementById('letterSign').classList.add('visible'); document.getElementById('btnToCosmos').classList.remove('hidden'); }
+        }, 34);
+      }, 750);
+    });
+
+    document.getElementById('btnToCosmos').addEventListener('click', () => {
+      showOnly('stageCosmos');
+      const go = (imgEl) => {
+        initGalaxyParticles(buildPortraitTargets(imgEl, W, H)); mode = 'galaxy';
+        setTimeout(() => { mode = 'portrait'; document.getElementById('cosmosName').classList.add('visible'); setTimeout(() => document.getElementById('btnToMemories').classList.add('visible'), 1200); }, 2500);
+      };
+      if (state.portraitUrl) { const img = new Image(); img.crossOrigin = 'anonymous'; img.onload = () => go(img); img.onerror = () => go(null); img.src = state.portraitUrl; }
+      else go(null);
+    });
+
+    function makeDemoMemorySvg(emoji, bg1, bg2) {
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${bg1}"/><stop offset="100%" stop-color="${bg2}"/></linearGradient></defs><rect width="160" height="160" fill="url(#g)"/><text x="50%" y="54%" font-size="64" text-anchor="middle" dominant-baseline="middle">${emoji}</text></svg>`);
+    }
+
+    document.getElementById('btnToMemories').addEventListener('click', () => {
+      mode = 'stars'; showOnly('stageMemories');
+      const box = document.getElementById('constellationBox'), svg = document.getElementById('constellationSvg');
+      box.querySelectorAll('.memory-node').forEach(n => n.remove()); svg.innerHTML = '';
+      const defaults = [makeDemoMemorySvg('🌙','#2d1e5f','#732673'), makeDemoMemorySvg('☕','#4b2c5e','#b84a62'), makeDemoMemorySvg('🌸','#283c86','#45a247'), makeDemoMemorySvg('✨','#1f1c2c','#928dab'), makeDemoMemorySvg('❤️','#5f0a87','#a4508b')];
+      const imgs = state.memories.length ? state.memories : defaults;
+      const coords = imgs.map((_, i) => { const a = -Math.PI/2 + (i*2*Math.PI)/imgs.length; return { x: 150+102*Math.cos(a), y: 150+102*Math.sin(a) }; });
+      if (imgs.length > 1) for (let i=0; i<coords.length; i++) {
+        const n = (i+1)%coords.length, line = document.createElementNS('http://www.w3.org/2000/svg','line');
+        line.setAttribute('x1',coords[i].x); line.setAttribute('y1',coords[i].y); line.setAttribute('x2',coords[n].x); line.setAttribute('y2',coords[n].y);
+        line.setAttribute('stroke','rgba(255,200,225,0.55)'); line.setAttribute('stroke-width','2.2'); svg.appendChild(line);
+      }
+      imgs.forEach((src, i) => {
+        const node = document.createElement('div'); node.className = 'memory-node';
+        node.style.left = (coords[i].x/300*100)+'%'; node.style.top = (coords[i].y/300*100)+'%'; node.style.animationDelay = (i*0.12)+'s';
+        node.innerHTML = `<img src="${src}">`;
+        node.onclick = () => { document.getElementById('modalImg').src = src; document.getElementById('photoModal').classList.remove('hidden'); };
+        box.appendChild(node);
+      });
+    });
+
+    document.getElementById('btnToQuestion').addEventListener('click', () => showOnly('stageQuestion'));
+    const btnNo = document.getElementById('btnNo');
+    const dodgeNo = () => { btnNo.style.transform = `translate(${(Math.random()-0.5)*180}px, ${(Math.random()-0.5)*100}px)`; };
+    btnNo.addEventListener('mouseenter', dodgeNo); btnNo.addEventListener('touchstart', e => { e.preventDefault(); dodgeNo(); });
+    document.getElementById('btnYes').addEventListener('click', () => { showOnly('stageFinale'); initCosmicHeart(); });
+
+    let vidRecorder = null, vidAnimId = null;
+    function loadImgAsync(src) { return new Promise(res => { if (!src) return res(null); const im = new Image(); im.crossOrigin = 'anonymous'; im.onload = () => res(im); im.onerror = () => res(null); im.src = src; }); }
+    function rrPath(c,x,y,w,h,r) { c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); }
+    function wrapLines(c,text,maxW) { const words = text.split(' '), lines = []; let cur = ''; for (const w of words) { const t = cur?cur+' '+w:w; if (c.measureText(t).width>maxW && cur) { lines.push(cur); cur=w; } else cur=t; } if (cur) lines.push(cur); return lines; }
+    function cancelVideoExport() { if (vidAnimId) cancelAnimationFrame(vidAnimId); if (vidRecorder && vidRecorder.state !== 'inactive') vidRecorder.stop(); document.getElementById('videoModal').classList.add('hidden'); }
+
+    async function startVideoExport() {
+      const ec = document.getElementById('exportCanvas');
+      if (!window.MediaRecorder || !ec.captureStream) { alert("Brauzer video yozishni qo'llab-quvvatlamaydi. Chrome/Safari ishlating."); return; }
+      document.getElementById('videoModal').classList.remove('hidden');
+      document.getElementById('vidDownloadBtn').classList.add('hidden');
+      document.getElementById('vidProgress').style.width = '0%';
+      document.getElementById('vidPercent').textContent = 'Tayyorlanmoqda...';
+
+      const vc = ec.getContext('2d'), VW = 540, VH = 960;
+      const portImg = await loadImgAsync(state.portraitUrl);
+      const memSrcs = state.memories.length ? state.memories : [makeDemoMemorySvg('🌙','#2d1e5f','#732673'), makeDemoMemorySvg('☕','#4b2c5e','#b84a62'), makeDemoMemorySvg('🌸','#283c86','#45a247'), makeDemoMemorySvg('✨','#1f1c2c','#928dab'), makeDemoMemorySvg('❤️','#5f0a87','#a4508b')];
+      const memImgs = (await Promise.all(memSrcs.map(loadImgAsync))).filter(Boolean);
+      const pTargets = buildPortraitTargets(portImg, VW, VH, 0.72);
+      const vParticles = Array.from({ length: Math.max(pTargets.length,1300) }, (_,i) => { const a=(i%2)*Math.PI+Math.random()*6.5, r=Math.pow(Math.random(),0.75)*210, t=pTargets[i%pTargets.length]; return {x:VW/2+Math.cos(a)*r,y:VH/2+Math.sin(a)*r*0.45,angle:a,radius:r,speed:0.02,tx:t.tx,ty:t.ty,color:t.color,size:t.size}; });
+      const vHeart = Array.from({ length: 1400 }, () => { const t=Math.random()*Math.PI*2, hx=16*Math.pow(Math.sin(t),3), hy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t)); const isOut=Math.random()<0.65, layer=isOut?(0.94+Math.random()*0.12):(0.45+Math.random()*0.58); return {x:VW/2+(Math.random()-0.5)*400,y:VH/2+(Math.random()-0.5)*400,bx:hx*9.5*layer+(Math.random()-0.5)*(isOut?3:10),by:hy*9.5*layer+(Math.random()-0.5)*(isOut?3:10),color:['#fff','#ffb3d9','#ff5ea8','#d68cff'][Math.floor(Math.random()*4)],size:isOut?1.7:1.2}; });
+      const vStars = Array.from({ length: 110 }, () => ({ x: Math.random()*VW, y: Math.random()*VH, r: Math.random()*1.6+0.4, p: Math.random()*6 }));
+
+      const stream = ec.captureStream(30), mime = ['video/mp4;codecs=avc1','video/mp4','video/webm;codecs=vp9','video/webm'].find(m => MediaRecorder.isTypeSupported(m)) || '';
+      const chunks = []; vidRecorder = new MediaRecorder(stream, mime ? { mimeType: mime, videoBitsPerSecond: 3500000 } : undefined);
+      vidRecorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      vidRecorder.onstop = () => {
+        if (!chunks.length) return;
+        const ext = mime.includes('mp4') ? 'mp4' : 'webm', url = URL.createObjectURL(new Blob(chunks, { type: mime||'video/webm' }));
+        const dl = document.getElementById('vidDownloadBtn'); dl.href = url; dl.download = `koinot-${state.recipient.toLowerCase().replace(/[^a-z0-9]/g,'')||'xat'}.${ext}`;
+        dl.classList.remove('hidden'); document.getElementById('vidPercent').textContent = "Tayyor! 100% ✓"; dl.click();
+      };
+      vidRecorder.start();
+
+      const TOTAL_SEC = 18.0, startTime = performance.now();
+      function drawFrame(now) {
+        const sec = (now-startTime)/1000, pct = Math.min(100, Math.round(sec/TOTAL_SEC*100));
+        document.getElementById('vidProgress').style.width = pct+'%'; document.getElementById('vidPercent').textContent = `${pct}%`;
+        const bg = vc.createRadialGradient(VW*0.2,VH*0.2,10,VW*0.5,VH*0.5,VH*0.8); bg.addColorStop(0,'#191342'); bg.addColorStop(1,'#050612'); vc.fillStyle=bg; vc.fillRect(0,0,VW,VH);
+        for (const s of vStars) { vc.fillStyle=`rgba(255,255,255,${0.3+Math.abs(Math.sin(sec*2+s.p))*0.7})`; vc.beginPath(); vc.arc(s.x,s.y,s.r,0,Math.PI*2); vc.fill(); }
+
+        if (sec < 3.0) {
+          const openP = Math.max(0, Math.min(1, (sec-1.3)/0.8)); vc.save(); vc.translate(VW/2,VH/2);
+          vc.fillStyle='#f8dedc'; rrPath(vc,-160,-105,320,210,16); vc.fill();
+          vc.fillStyle='#fff1f0'; vc.beginPath(); vc.moveTo(-160,-105); vc.lineTo(160,-105); vc.lineTo(0,-105+115*(1-openP*1.7)); vc.closePath(); vc.fill();
+          if (openP<0.5) { vc.fillStyle='#e11d64'; vc.beginPath(); vc.arc(0,-5,24*(1-openP),0,Math.PI*2); vc.fill(); vc.fillStyle='#fff'; vc.font='20px sans-serif'; vc.textAlign='center'; vc.fillText('🤍',0,2); }
+          vc.fillStyle='#6b3545'; vc.font='italic 32px Caveat, Georgia, serif'; vc.textAlign='center'; vc.fillText(`${state.recipient} uchun`,0,72); vc.restore();
+        } else if (sec < 7.5) {
+          const t=sec-3.0; vc.save(); vc.translate(VW/2,VH/2);
+          vc.fillStyle='#fff2f2'; rrPath(vc,-195,-170,390,340,22); vc.fill();
+          vc.fillStyle='#c2185b'; vc.font='bold 34px Caveat, Georgia, serif'; vc.textAlign='left'; vc.fillText(`${state.recipient}, bu sen uchun`,-165,-110);
+          const chars=Math.floor(Math.min(1,t/3.0)*state.letter.length), lines=wrapLines(vc,state.letter.slice(0,chars),330);
+          vc.fillStyle='#4a2d37'; vc.font='26px Caveat, Georgia, serif'; lines.slice(0,5).forEach((ln,i)=>vc.fillText(ln,-165,-55+i*36));
+          if (t>3.1) { vc.fillStyle='#7d3c50'; vc.textAlign='right'; vc.fillText(`— ${state.sender}`,165,130); } vc.restore();
+        } else if (sec < 11.5) {
+          const isPort = sec > 9.1;
+          for (const p of vParticles) {
+            if (!isPort) { p.angle+=p.speed; p.x+=(VW/2+Math.cos(p.angle)*p.radius-p.x)*0.12; p.y+=(VH/2+Math.sin(p.angle)*p.radius*0.45-p.y)*0.12; }
+            else { p.x+=(p.tx-p.x)*0.12; p.y+=(p.ty-p.y)*0.12; }
+            vc.fillStyle=p.color; vc.beginPath(); vc.arc(p.x,p.y,p.size,0,Math.PI*2); vc.fill();
+          }
+          if (isPort) { vc.fillStyle='#fff'; vc.font='bold 54px Caveat, Georgia, serif'; vc.textAlign='center'; vc.fillText(state.recipient,VW/2,165); }
+        } else if (sec < 14.2) {
+          const cx=VW/2, cy=VH/2, R=155, pts=memImgs.map((_,i)=>{ const a=-Math.PI/2+(i*2*Math.PI)/memImgs.length; return {x:cx+R*Math.cos(a),y:cy+R*Math.sin(a)}; });
+          if (pts.length>1) { vc.strokeStyle='rgba(255,190,220,0.6)'; vc.lineWidth=3; for(let i=0;i<pts.length;i++){const n=(i+1)%pts.length; vc.beginPath(); vc.moveTo(pts[i].x,pts[i].y); vc.lineTo(pts[n].x,pts[n].y); vc.stroke();} }
+          memImgs.forEach((im,i)=>{ vc.save(); vc.beginPath(); vc.arc(pts[i].x,pts[i].y,46,0,Math.PI*2); vc.closePath(); vc.clip(); vc.drawImage(im,pts[i].x-46,pts[i].y-46,92,92); vc.restore(); vc.strokeStyle='#fff'; vc.lineWidth=3; vc.beginPath(); vc.arc(pts[i].x,pts[i].y,46,0,Math.PI*2); vc.stroke(); });
+        } else if (sec < 15.8) {
+          vc.save(); vc.translate(VW/2,VH/2);
+          vc.fillStyle='rgba(22,24,56,0.9)'; rrPath(vc,-195,-100,390,200,26); vc.fill(); vc.strokeStyle='rgba(255,255,255,0.2)'; vc.lineWidth=2; vc.stroke();
+          vc.fillStyle='#fff'; vc.font='bold 38px Caveat, Georgia, serif'; vc.textAlign='center'; vc.fillText(state.question,0,-20);
+          vc.fillStyle='#ff3d81'; rrPath(vc,-115,22,105,48,24); vc.fill(); vc.fillStyle='rgba(255,255,255,0.12)'; rrPath(vc,10,22,105,48,24); vc.fill();
+          vc.fillStyle='#fff'; vc.font='bold 18px sans-serif'; vc.fillText('Ha',-62,52); vc.fillStyle='#aaa'; vc.fillText("Yo'q",62,52); vc.restore();
+        } else {
+          const beat=1+Math.sin(sec*6)*0.04;
+          for (const p of vHeart) { p.x+=(VW/2+p.bx*beat-p.x)*0.12; p.y+=(VH/2+p.by*beat-p.y)*0.12; vc.fillStyle=p.color; vc.beginPath(); vc.arc(p.x,p.y,p.size,0,Math.PI*2); vc.fill(); }
+          vc.fillStyle='#ffd1e3'; vc.font='bold 48px Caveat, Georgia, serif'; vc.textAlign='center'; vc.fillText(`${state.recipient} ❤️ ${state.sender}`,VW/2,180);
+        }
+        if (sec < TOTAL_SEC) vidAnimId = requestAnimationFrame(drawFrame); else vidRecorder.stop();
+      }
+      vidAnimId = requestAnimationFrame(drawFrame);
+    }
+
+    const params = new URLSearchParams(location.search);
+    if (params.get('order')) handleOrderParam(params.get('order'));
+    else if (params.get('id')) handleGiftParam(params.get('id'));
+  </script>
+</body>
+</html>
