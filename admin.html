@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Panel — Koinot Xat</title>
+  <script>
+    window.SB_URL = 'sb_publishable_Hy6E5CBbebmt0ZQa3YlDVw_ijzlCfQ3';
+    window.SB_KEY = 'BU_YERGA_KALITNI_QOING';
+  </script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Plus Jakarta Sans', sans-serif; background: #070816; color: #f3f4ff; min-height: 100vh; padding: 20px; }
+    .wrap { max-width: 960px; margin: 0 auto; }
+    .hidden { display: none !important; }
+    .card { background: #11132b; border: 1px solid rgba(255,255,255,0.1); border-radius: 18px; padding: 22px; margin-bottom: 20px; }
+    h1 { font-size: 22px; color: #ff6aa2; margin-bottom: 14px; }
+    h2 { font-size: 17px; color: #c7ceff; margin-bottom: 14px; }
+    .login-box { max-width: 380px; margin: 70px auto; }
+    input { width: 100%; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15); border-radius: 10px; padding: 11px 13px; color: #fff; font-size: 14px; margin-bottom: 12px; outline: none; }
+    input:focus { border-color: #ff4d8d; }
+    label { display: block; font-size: 12px; color: #9ea6d1; margin-bottom: 5px; }
+    .btn { border: none; border-radius: 10px; padding: 10px 16px; font-size: 13.5px; font-weight: 600; cursor: pointer; color: #fff; }
+    .btn-pink { background: linear-gradient(135deg, #ff4d8d, #b833ff); }
+    .btn-green { background: #16a34a; }
+    .btn-red { background: #dc2626; }
+    .btn-gray { background: #334155; }
+    .top-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+    .order-item { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.09); border-radius: 14px; padding: 16px; margin-bottom: 12px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 14px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; text-transform: uppercase; }
+    .b-pending { background: rgba(234,179,8,0.2); color: #fde047; }
+    .b-approved { background: rgba(34,197,94,0.2); color: #86efac; }
+    .b-rejected { background: rgba(239,68,68,0.2); color: #fca5a5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .receipt-thumb { width: 76px; height: 76px; object-fit: cover; border-radius: 10px; border: 1px solid rgba(255,255,255,0.25); cursor: pointer; }
+    .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.86); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 50; }
+    .modal img { max-width: 92%; max-height: 85vh; border-radius: 12px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="loginBox" class="card login-box">
+      <h1>🔐 Admin Panel</h1>
+      <label>Admin Email (Supabase'da ochilgan)</label>
+      <input type="email" id="inpEmail" placeholder="admin@gmail.com">
+      <label>Parol</label>
+      <input type="password" id="inpPass" placeholder="Parolni kiriting">
+      <button class="btn btn-pink" style="width:100%" onclick="doLogin()">Kirish</button>
+      <p id="loginErr" style="color:#fca5a5; font-size:13px; margin-top:10px;"></p>
+    </div>
+
+    <div id="dashBox" class="hidden">
+      <div class="top-bar">
+        <h1>✨ Koinot Xat — Admin</h1>
+        <div class="actions">
+          <button class="btn btn-gray" onclick="loadData()">🔄 Yangilash</button>
+          <button class="btn btn-red" onclick="doLogout()">Chiqish</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>💳 To'lov sozlamalari</h2>
+        <div class="grid-2">
+          <div><label>Karta raqami</label><input type="text" id="setCard"></div>
+          <div><label>Karta egasi</label><input type="text" id="setHolder"></div>
+          <div><label>Xizmat narxi</label><input type="text" id="setPrice"></div>
+          <div><label>Admin Telegram (@username)</label><input type="text" id="setTg"></div>
+        </div>
+        <button class="btn btn-pink" onclick="saveSettings()">💾 Sozlamalarni saqlash</button>
+        <span id="setMsg" style="margin-left:12px; font-size:13px; color:#86efac;"></span>
+      </div>
+
+      <div class="card">
+        <h2>📦 Buyurtmalar (<span id="orderCount">0</span>)</h2>
+        <div id="ordersList">Yuklanmoqda...</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="imgModal" class="modal hidden" onclick="this.classList.add('hidden')">
+    <img id="modalSrc" src="">
+  </div>
+
+  <script>
+    const sb = supabase.createClient(window.SB_URL, window.SB_KEY);
+
+    async function init() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (session) showDash();
+    }
+    init();
+
+    async function doLogin() {
+      const email = document.getElementById('inpEmail').value.trim();
+      const password = document.getElementById('inpPass').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) document.getElementById('loginErr').textContent = "Email yoki parol noto'g'ri!";
+      else showDash();
+    }
+    async function doLogout() { await sb.auth.signOut(); location.reload(); }
+    function showDash() {
+      document.getElementById('loginBox').classList.add('hidden');
+      document.getElementById('dashBox').classList.remove('hidden');
+      loadData();
+    }
+
+    async function loadData() {
+      const { data: st } = await sb.from('site_settings').select('*').eq('id', 1).single();
+      if (st) {
+        document.getElementById('setCard').value = st.card_number;
+        document.getElementById('setHolder').value = st.card_holder;
+        document.getElementById('setPrice').value = st.price_text;
+        document.getElementById('setTg').value = st.support_telegram;
+      }
+
+      const { data: gifts } = await sb.from('gifts').select('*').order('created_at', { ascending: false });
+      const list = document.getElementById('ordersList');
+      document.getElementById('orderCount').textContent = gifts ? gifts.length : 0;
+      if (!gifts || !gifts.length) { list.innerHTML = '<p style="color:#8b93bd;">Hozircha buyurtmalar yo‘q.</p>'; return; }
+
+      const baseUrl = location.href.replace(/admin\.html.*$/, '');
+      list.innerHTML = gifts.map(g => {
+        const badgeCls = g.status === 'approved' ? 'b-approved' : (g.status === 'rejected' ? 'b-rejected' : 'b-pending');
+        const statusUz = g.status === 'approved' ? 'Tasdiqlangan' : (g.status === 'rejected' ? 'Rad etilgan' : 'Kutilmoqda');
+        const configState = g.is_configured ? `✅ Yaratilgan (${esc(g.recipient)} ← ${esc(g.sender)})` : '⏳ Hali xat yozilmagan';
+        const giftLink = `${baseUrl}?id=${g.slug}`;
+        return `
+          <div class="order-item">
+            <div style="flex:1; min-width:230px;">
+              <span class="badge ${badgeCls}">${statusUz}</span>
+              <div style="margin-top:8px; font-weight:700; font-size:15px;">Buyurtma: <span style="color:#ff9ec4">${esc(g.slug)}</span></div>
+              <div style="font-size:12.5px; color:#9ea6d1; margin-top:4px;">Mijoz aloqasi: <b style="color:#fff">${esc(g.customer_contact)}</b></div>
+              <div style="font-size:12.5px; color:#c7ceff; margin-top:4px;">Holati: ${configState}</div>
+              <div style="margin-top:10px;" class="actions">
+                ${g.status !== 'approved' ? `<button class="btn btn-green" onclick="setStatus('${g.id}', 'approved')">✅ Tasdiqlash</button>` : ''}
+                ${g.status !== 'rejected' ? `<button class="btn btn-gray" onclick="setStatus('${g.id}', 'rejected')">✖ Rad etish</button>` : ''}
+                ${g.is_configured ? `<a class="btn btn-pink" style="text-decoration:none;" href="${giftLink}" target="_blank">🔗 Sovg'ani ko'rish</a>` : ''}
+                <button class="btn btn-red" onclick="delOrder('${g.id}')">🗑</button>
+              </div>
+            </div>
+            <div style="text-align:center;">
+              <div style="font-size:11px; color:#9ea6d1; margin-bottom:4px;">To'lov cheki:</div>
+              ${g.receipt_url ? `<img class="receipt-thumb" src="${g.receipt_url}" onclick="showImg('${g.receipt_url}')">` : 'Yo‘q'}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function setStatus(id, status) { await sb.from('gifts').update({ status }).eq('id', id); loadData(); }
+    async function delOrder(id) { if (confirm("Buyurtmani o'chirasizmi?")) { await sb.from('gifts').delete().eq('id', id); loadData(); } }
+    async function saveSettings() {
+      const { error } = await sb.from('site_settings').update({
+        card_number: document.getElementById('setCard').value.trim(),
+        card_holder: document.getElementById('setHolder').value.trim(),
+        price_text: document.getElementById('setPrice').value.trim(),
+        support_telegram: document.getElementById('setTg').value.trim()
+      }).eq('id', 1);
+      if (!error) { document.getElementById('setMsg').textContent = "Saqlandi ✓"; setTimeout(() => document.getElementById('setMsg').textContent = "", 2500); }
+    }
+    function showImg(src) { document.getElementById('modalSrc').src = src; document.getElementById('imgModal').classList.remove('hidden'); }
+    function esc(s) { return String(s||'').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+  </script>
+</body>
+</html>
